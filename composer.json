@@ -1,0 +1,60 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "cboxdk/tax-client",
+    "description": "Cbox Tax PHP: the official client for the Cbox Tax API. Calculate VAT, GST and sales tax, record transactions, and verify webhooks.",
+    "keywords": ["cbox", "tax", "vat", "gst", "sales-tax", "api", "sdk", "client"],
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/cboxdk/tax-client",
+    "support": {
+        "issues": "https://github.com/cboxdk/tax-client/issues",
+        "source": "https://github.com/cboxdk/tax-client"
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "nyholm/psr7": "^1.8",
+        "pestphp/pest": "^4.0 || ^5.0",
+        "phpstan/phpstan": "^2.1",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "suggest": {
+        "psr/http-client": "To send requests through your own PSR-18 client with Psr18Transport.",
+        "psr/http-factory": "Required by Psr18Transport to build PSR-7 requests.",
+        "psr/http-message": "Required by Psr18Transport."
+    },
+    "autoload": {
+        "psr-4": {
+            "Cbox\\TaxClient\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cbox\\TaxClient\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+        "test": "pest",
+        "generate": "@php bin/generate.php",
+        "check-spec": "@php bin/generate.php --check",
+        "license-check": "@php bin/check-licenses.php",
+        "sbom": "@php bin/generate-sbom.php",
+        "qa": ["@lint", "@analyse", "@test", "@license-check", "@composer audit"]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

@@ -1,0 +1,22 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "serialNumber": "urn:uuid:784e91bc-f4f1-4841-afa5-9545555542e3",
+    "version": 1,
+    "metadata": {
+        "tools": [
+            {
+                "vendor": "cboxdk",
+                "name": "tax-client-sbom",
+                "version": "1.0.0"
+            }
+        ],
+        "component": {
+            "type": "library",
+            "bom-ref": "cboxdk/tax-client",
+            "name": "cboxdk/tax-client",
+            "purl": "pkg:composer/cboxdk/tax-client"
+        }
+    },
+    "components": []
+}
