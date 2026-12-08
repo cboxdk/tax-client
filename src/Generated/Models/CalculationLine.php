@@ -36,6 +36,7 @@ readonly class CalculationLine
      * @param  list<CalculationLinePortion>  $portions  A delivery charge carrying goods taxed differently is split between them in proportion to their value and taxed as each. Here is each share, in the order of the lines it follows. Empty for every other line. The shares add up to the line's net, tax and gross.
      * @param  list<CalculationLineBreakdown>  $breakdown  The authorities that make up a combined rate (US state, county, city, district).
      * @param  ?CalculationLineSource  $source  Where the rate was read from.
+     * @param  list<Charge>|null  $charges  What the place charges on this line beside the price, each its own invoice line: a deposit on the container, a carrier-bag or single-use plastic levy. Decided by the line's `facts` (`packaging.material`, `packaging.volumeCl`, `packaging.isCarrierBag`, and so on); a fact the deposit turns on and the line does not state is in `open_facts`. Absent on calculations made before 2026-12-07.
      * @param  array<mixed>  $raw  The object exactly as decoded, including fields this SDK version does not know.
      * @param  ResponseMeta|null  $meta  The response this object came from; null when nested or built by hand.
      */
@@ -65,6 +66,7 @@ readonly class CalculationLine
         public ?CalculationLineSource $source,
         public ?string $commodityCode = null,
         public ?string $delivery = null,
+        public ?array $charges = null,
         public array $raw = [],
         public ?ResponseMeta $meta = null,
     ) {}
@@ -108,6 +110,7 @@ readonly class CalculationLine
             source: $r->nullableObject('source', CalculationLineSource::fromReader(...)),
             commodityCode: $r->nullableString('commodity_code'),
             delivery: $r->nullableString('delivery'),
+            charges: $r->nullableList('charges', Charge::fromReader(...)),
             raw: $r->data(),
             meta: $meta,
         );
@@ -153,6 +156,10 @@ readonly class CalculationLine
 
         if ($this->delivery !== null) {
             $out['delivery'] = $this->delivery;
+        }
+
+        if ($this->charges !== null) {
+            $out['charges'] = array_map(static fn (Charge $v): array => $v->toArray(), $this->charges);
         }
 
         return array_merge($this->raw, $out);

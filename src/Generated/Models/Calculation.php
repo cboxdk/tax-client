@@ -22,6 +22,8 @@ readonly class Calculation
      * @param  bool  $needsReview  At least one line is less than fully confident.
      * @param  string  $release  The cadastre release that answered, such as 2026.09.23-283.
      * @param  string  $engine  The engine and version, such as laravel-tax 0.15.0.
+     * @param  list<Charge>|null  $charges  Charges on the document as a whole, beside its lines (a per-delivery fee). Absent on calculations made before 2026-12-07.
+     * @param  ?string  $payable  What the buyer pays: the gross plus every charge beside the price on the lines and on the document (a deposit, a bag levy). Absent on calculations made before 2026-12-07.
      * @param  array<mixed>  $raw  The object exactly as decoded, including fields this SDK version does not know.
      * @param  ResponseMeta|null  $meta  The response this object came from; null when nested or built by hand.
      */
@@ -47,6 +49,8 @@ readonly class Calculation
         public string $engine,
         public string $expiresAt,
         public string $createdAt,
+        public ?array $charges = null,
+        public ?string $payable = null,
         public array $raw = [],
         public ?ResponseMeta $meta = null,
     ) {}
@@ -86,6 +90,8 @@ readonly class Calculation
             engine: $r->string('engine'),
             expiresAt: $r->string('expires_at'),
             createdAt: $r->string('created_at'),
+            charges: $r->nullableList('charges', Charge::fromReader(...)),
+            payable: $r->nullableString('payable'),
             raw: $r->data(),
             meta: $meta,
         );
@@ -99,7 +105,7 @@ readonly class Calculation
      */
     public function toArray(): array
     {
-        return array_merge($this->raw, [
+        $out = [
             'id' => $this->id,
             'object' => $this->object,
             'livemode' => $this->livemode,
@@ -121,6 +127,16 @@ readonly class Calculation
             'engine' => $this->engine,
             'expires_at' => $this->expiresAt,
             'created_at' => $this->createdAt,
-        ]);
+        ];
+
+        if ($this->charges !== null) {
+            $out['charges'] = array_map(static fn (Charge $v): array => $v->toArray(), $this->charges);
+        }
+
+        if ($this->payable !== null) {
+            $out['payable'] = $this->payable;
+        }
+
+        return array_merge($this->raw, $out);
     }
 }

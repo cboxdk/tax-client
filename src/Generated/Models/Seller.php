@@ -21,6 +21,7 @@ readonly class Seller
      * @param  list<ShipFrom>  $shipFrom
      * @param  list<Presence>  $presence
      * @param  array<string>  $metadata
+     * @param  list<EuThresholdDeclaration>|null  $euThresholdHistory  Dated declarations, oldest first. Empty means the existing eu_threshold is undated; otherwise eu_threshold is the current status.
      * @param  array<mixed>  $raw  The object exactly as decoded, including fields this SDK version does not know.
      * @param  ResponseMeta|null  $meta  The response this object came from; null when nested or built by hand.
      */
@@ -39,6 +40,7 @@ readonly class Seller
         public array $metadata,
         public string $createdAt,
         public string $updatedAt,
+        public ?array $euThresholdHistory = null,
         public array $raw = [],
         public ?ResponseMeta $meta = null,
     ) {}
@@ -71,6 +73,7 @@ readonly class Seller
             metadata: $r->stringMap('metadata'),
             createdAt: $r->string('created_at'),
             updatedAt: $r->string('updated_at'),
+            euThresholdHistory: $r->nullableList('eu_threshold_history', EuThresholdDeclaration::fromReader(...)),
             raw: $r->data(),
             meta: $meta,
         );
@@ -84,7 +87,7 @@ readonly class Seller
      */
     public function toArray(): array
     {
-        return array_merge($this->raw, [
+        $out = [
             'id' => $this->id,
             'object' => $this->object,
             'livemode' => $this->livemode,
@@ -99,6 +102,12 @@ readonly class Seller
             'metadata' => $this->metadata,
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
-        ]);
+        ];
+
+        if ($this->euThresholdHistory !== null) {
+            $out['eu_threshold_history'] = array_map(static fn (EuThresholdDeclaration $v): array => $v->toArray(), $this->euThresholdHistory);
+        }
+
+        return array_merge($this->raw, $out);
     }
 }

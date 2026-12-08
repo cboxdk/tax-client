@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- `Charge` and `charges` on a calculation line and on the calculation, and the calculation's `payable`:
+  deposits (Danish pant, German Pfand), carrier-bag and single-use plastic levies charged beside
+  the price, with the VAT inside each (`included_tax`). Absent on calculations made before
+  2026-12-07, so they are optional.
+
 ## [0.1.0] - 2026-11-26
 
 ### Changed
